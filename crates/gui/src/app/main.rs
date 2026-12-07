@@ -2245,53 +2245,64 @@ impl NtscApp {
                 });
             });
 
-        egui::Panel::left("controls")
-            .frame(egui::Frame::side_top_panel(ui.style()).inner_margin(0.0))
-            .resizable(true)
-            .default_size(425.0)
-            .size_range(300.0..=800.0)
-            .show(ui, |parent_ui| {
-                let mut ui = parent_ui.new_child(UiBuilder::new());
+        // On narrow/touch screens, replace the desktop split-pane layout with
+        // a single-page workspace and large navigation targets. The desktop
+        // layout remains unchanged for wider windows.
+        let is_mobile_layout = ui.available_width() < 720.0;
+        if is_mobile_layout {
+            ui.spacing_mut().interact_size.y = 48.0;
+            let mobile_page_id = egui::Id::new("ntsc_rs_mobile_page");
+            let mut mobile_page = ui.ctx().data(|data| data.get_temp::<u8>(mobile_page_id).unwrap_or(0));
 
-                egui::Panel::top("left_tabs")
-                    .interact_height(&ui)
-                    .show(&mut ui, |ui| {
-                        ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
-                            ui.selectable_value(
-                                &mut self.left_panel_state,
-                                LeftPanelState::EffectSettings,
-                                "Effect",
-                            );
-                            ui.selectable_value(
-                                &mut self.left_panel_state,
-                                LeftPanelState::RenderSettings,
-                                "Render",
-                            );
+            ui.horizontal(|ui| {
+                ui.spacing_mut().item_spacing.x = 4.0;
+                for (page, label) in [(0, "Preview"), (1, "Effects"), (2, "Export")] {
+                    if ui.selectable_label(mobile_page == page, label).clicked() {
+                        mobile_page = page;
+                        ui.ctx().data_mut(|data| data.insert_temp(mobile_page_id, page));
+                    }
+                }
+            });
+            ui.separator();
+
+            egui::ScrollArea::vertical()
+                .id_salt("ntsc_rs_mobile_page_scroll")
+                .show(ui, |ui| match mobile_page {
+                    0 => self.show_video_pane(ui, frame),
+                    1 => self.show_effect_settings(ui, frame),
+                    _ => self.show_render_settings(ui, frame),
+                });
+        } else {
+            egui::Panel::left("controls")
+                .frame(egui::Frame::side_top_panel(ui.style()).inner_margin(0.0))
+                .resizable(true)
+                .default_size(425.0)
+                .size_range(300.0..=800.0)
+                .show(ui, |parent_ui| {
+                    let mut ui = parent_ui.new_child(UiBuilder::new());
+
+                    egui::Panel::top("left_tabs")
+                        .interact_height(&ui)
+                        .show(&mut ui, |ui| {
+                            ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
+                                ui.selectable_value(&mut self.left_panel_state, LeftPanelState::EffectSettings, "Effect");
+                                ui.selectable_value(&mut self.left_panel_state, LeftPanelState::RenderSettings, "Render");
+                            });
                         });
-                    });
 
-                egui::CentralPanel::default()
-                    .frame(egui::Frame::central_panel(ui.style()).inner_margin(0.0))
-                    .show(&mut ui, |ui| match self.left_panel_state {
-                        LeftPanelState::EffectSettings => {
-                            self.show_effect_settings(ui, frame);
-                        }
-                        LeftPanelState::RenderSettings => {
-                            self.show_render_settings(ui, frame);
-                        }
-                    });
+                    egui::CentralPanel::default()
+                        .frame(egui::Frame::central_panel(ui.style()).inner_margin(0.0))
+                        .show(&mut ui, |ui| match self.left_panel_state {
+                            LeftPanelState::EffectSettings => self.show_effect_settings(ui, frame),
+                            LeftPanelState::RenderSettings => self.show_render_settings(ui, frame),
+                        });
+                    parent_ui.advance_cursor_after_rect(parent_ui.available_rect_before_wrap());
+                });
 
-                // Take up exactly as much space as the resizable panel thinks. There are some really annoying egui bugs
-                // in this area that the maintainer repeatedly claims to have fixed
-                // (https://github.com/ntsc-rs/ntsc-rs/issues/780, https://github.com/emilk/egui/pull/8198).
-                parent_ui.advance_cursor_after_rect(parent_ui.available_rect_before_wrap());
-            });
-
-        egui::CentralPanel::default()
-            .frame(egui::Frame::side_top_panel(ui.style()).inner_margin(0.0))
-            .show(ui, |ui| {
-                self.show_video_pane(ui, frame);
-            });
+            egui::CentralPanel::default()
+                .frame(egui::Frame::side_top_panel(ui.style()).inner_margin(0.0))
+                .show(ui, |ui| self.show_video_pane(ui, frame));
+        }
     }
 
     fn show_loading_screen(ui: &mut egui::Ui) {

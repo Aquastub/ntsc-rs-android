@@ -1,0 +1,15 @@
+[package]
+name = "ntsc-rs-android-native"
+version = "0.1.0"
+edition = "2024"
+license = "GPL-3.0"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+ntsc-rs = { path = "../ntscrs" }
+jni = "0.21"
+
+[lints]
+workspace = true

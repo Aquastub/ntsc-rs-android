@@ -19,6 +19,16 @@ The latest version of ntsc-rs can be downloaded from [the releases page](https:/
 
 After downloading, [read the documentation for how to run it](https://ntsc.rs/docs/standalone-installation/). In particular, ntsc-rs will not work properly on Linux unless you install all of the GStreamer packages listed in the documentation.
 
+## Android port (early preview)
+
+A separate native Android client is being developed in [`android/`](./android/). It
+uses Kotlin for the mobile interface and calls the original Rust `ntsc-rs`
+effects engine through JNI. The current preview imports and processes still
+images; video/audio decoding and export are not yet implemented on Android.
+See [`docs/ANDROID_PORT.md`](./docs/ANDROID_PORT.md) for build instructions and
+current limitations. The **Android APK** GitHub Actions workflow builds an
+ARM64 debug APK artifact.
+
 ## More information
 
 ntsc-rs is a rough Rust port of [ntscqt](https://github.com/JargeZ/ntscqt), a PyQt-based GUI for [ntsc](https://github.com/zhuker/ntsc), itself a Python port of [composite-video-simulator](https://github.com/joncampbell123/composite-video-simulator). Reimplementing the image processing in multithreaded Rust allows it to run at (mostly) real-time speeds.
