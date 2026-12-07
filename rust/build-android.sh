@@ -11,8 +11,10 @@ export PATH="$HOME/.cargo/bin:$PATH"
 : "${ANDROID_NDK_HOME:=$ANDROID_HOME/ndk/27.2.12479018}"
 export ANDROID_HOME ANDROID_SDK_ROOT="$ANDROID_HOME" ANDROID_NDK_HOME
 
-# Host sanity: engine unit tests (same code the phone runs).
-cargo test -p ntscrs-android
+# Do not run host `cargo test` here: this package links FFmpeg and x264,
+# while this workflow builds those libraries for Android ABIs only. A host
+# test executable would therefore fail to link against missing host libraries.
+# Keep this script focused on the four Android cross-compilation targets.
 
 for target in aarch64-linux-android armv7-linux-androideabi x86_64-linux-android i686-linux-android; do
   cargo ndk --target "$target" --platform 26 -- build --release -p ntscrs-android
