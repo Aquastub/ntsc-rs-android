@@ -18,10 +18,7 @@ for target in aarch64-linux-android armv7-linux-androideabi x86_64-linux-android
   cargo ndk --target "$target" --platform 26 -- build --release -p ntscrs-android
 done
 
-copy() {
-  mkdir -p "../app/src/main/jniLibs/$2"
-  cp -f "target/$1/release/libntscrs_android.so" "../app/src/main/jniLibs/$2/libntscrs_android.so"
-}
+copy() { cp -f "target/$1/release/libntscrs_android.so" "../app/src/main/jniLibs/$2/libntscrs_android.so"; }
 copy aarch64-linux-android arm64-v8a
 copy armv7-linux-androideabi armeabi-v7a
 copy x86_64-linux-android x86_64
