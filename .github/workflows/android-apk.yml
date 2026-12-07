@@ -47,15 +47,15 @@ jobs:
 
       - name: Build x264 for host and Android ABIs
         working-directory: rust
-        run: ./build-x264.sh all
+        run: bash ./build-x264.sh all
 
       - name: Build FFmpeg for host and Android ABIs
         working-directory: rust
-        run: ./build-ffmpeg.sh all
+        run: bash ./build-ffmpeg.sh all
 
       - name: Build native Rust/JNI libraries
         working-directory: rust
-        run: ./build-android.sh
+        run: bash ./build-android.sh
 
       - name: Build debug APK
         run: ./gradlew --no-daemon :app:assembleDebug
