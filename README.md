@@ -15,19 +15,9 @@
 
 ## Download and Install
 
-The latest version of ntsc-rs can be downloaded from [the releases page](https://github.com/valadaptive/ntsc-rs/releases).
+The latest version of ntsc-rs can be downloaded from [the releases page](https://github.com/niyeee4/ntsc-rs-android/releases).
 
 After downloading, [read the documentation for how to run it](https://ntsc.rs/docs/standalone-installation/). In particular, ntsc-rs will not work properly on Linux unless you install all of the GStreamer packages listed in the documentation.
-
-## Android port (early preview)
-
-A separate native Android client is being developed in [`android/`](./android/). It
-uses Kotlin for the mobile interface and calls the original Rust `ntsc-rs`
-effects engine through JNI. The current preview imports and processes still
-images; video/audio decoding and export are not yet implemented on Android.
-See [`docs/ANDROID_PORT.md`](./docs/ANDROID_PORT.md) for build instructions and
-current limitations. The **Android APK** GitHub Actions workflow builds an
-ARM64 debug APK artifact.
 
 ## More information
 

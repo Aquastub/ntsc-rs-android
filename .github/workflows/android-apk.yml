@@ -3,52 +3,66 @@ name: Android APK
 on:
   workflow_dispatch:
   push:
-    paths:
-      - 'android/**'
-      - 'crates/android-native/**'
-      - 'crates/ntscrs/**'
-      - '.github/workflows/android-apk.yml'
+    branches: [ main, master ]
 
 permissions:
   contents: read
 
 jobs:
-  build-arm64:
-    name: Build ARM64 Android APK
-    runs-on: ubuntu-latest
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install host build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential autoconf automake libtool pkg-config yasm nasm curl git perl
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
-      - uses: android-actions/setup-android@v4
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
         with:
-          # The legacy SDK package "tools" is no longer published.
-          # The action installs cmdline-tools itself; only request platform-tools here.
           packages: platform-tools
-      - name: Install Android NDK
-        run: sdkmanager "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018"
-      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Install Android platform, build tools, and NDK
+        run: |
+          sdkmanager "platforms;android-34" "build-tools;34.0.0" "ndk;27.2.12479018"
+          echo "ANDROID_NDK_HOME=$ANDROID_SDK_ROOT/ndk/27.2.12479018" >> "$GITHUB_ENV"
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
         with:
-          targets: aarch64-linux-android
+          targets: aarch64-linux-android,armv7-linux-androideabi,x86_64-linux-android,i686-linux-android
+
       - name: Install cargo-ndk
         run: cargo install cargo-ndk --locked
-      - name: Build Rust engine for Android ARM64
-        working-directory: crates/android-native
-        env:
-          RUSTFLAGS: "-C link-arg=-Wl,-z,max-page-size=16384"
-        run: |
-          export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/27.2.12479018"
-          cargo ndk -t arm64-v8a -o ../../android/app/src/main/jniLibs build --release -p ntsc-rs-android-native
-      - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.11.1'
-      - name: Assemble debug APK
-        run: gradle -p android assembleDebug
+
+      - name: Build x264 for host and Android ABIs
+        working-directory: rust
+        run: ./build-x264.sh all
+
+      - name: Build FFmpeg for host and Android ABIs
+        working-directory: rust
+        run: ./build-ffmpeg.sh all
+
+      - name: Build native Rust/JNI libraries
+        working-directory: rust
+        run: ./build-android.sh
+
+      - name: Build debug APK
+        run: ./gradlew --no-daemon :app:assembleDebug
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: ntsc-rs-mobile-arm64-debug
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: ntsc-rs-android-debug
+          path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
