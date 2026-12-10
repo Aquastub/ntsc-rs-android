@@ -42,6 +42,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -156,6 +157,7 @@ fun CameraScreen(
                 Image(
                     bitmap = frame.asImageBitmap(),
                     contentDescription = "Live NTSC processed camera preview",
+                    contentScale = ContentScale.Crop,
                     modifier = Modifier.fillMaxSize()
                 )
             }
@@ -206,6 +208,7 @@ private fun imageProxyToRgba(image: ImageProxy): Triple<Int, Int, ByteArray>? {
     val buffer = plane.buffer.duplicate()
     val rowStride = plane.rowStride
     val pixelStride = plane.pixelStride
+    val baseOffset = buffer.position()
     val crop = image.cropRect
     val width = crop.width()
     val height = crop.height()
