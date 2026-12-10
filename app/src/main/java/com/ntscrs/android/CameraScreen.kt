@@ -32,6 +32,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -180,8 +181,8 @@ fun CameraScreen(
     }
 
     if (showSettings) {
-        val descriptors by vm.descriptors.collectAsStateCompat()
-        val settings by vm.settingsJson.collectAsStateCompat()
+        val descriptors by vm.descriptors.collectAsState()
+        val settings by vm.settingsJson.collectAsState()
         AlertDialog(
             onDismissRequest = { showSettings = false },
             title = { Text("Live effect settings") },
@@ -198,9 +199,6 @@ fun CameraScreen(
     }
 }
 
-@Composable
-private fun <T> kotlinx.coroutines.flow.StateFlow<T>.collectAsStateCompat(): androidx.compose.runtime.State<T> =
-    androidx.compose.runtime.collectAsState(this)
 
 private fun imageProxyToRgba(image: ImageProxy): ByteArray? {
     val plane = image.planes.firstOrNull() ?: return null
