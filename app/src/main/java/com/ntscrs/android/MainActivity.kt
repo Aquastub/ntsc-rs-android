@@ -19,6 +19,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Movie
+import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -71,6 +72,7 @@ class MainActivity : ComponentActivity() {
                     Screen.Home -> HomeScreen(
                         onOpenImage = { screen = Screen.EditorPendingImage },
                         onOpenVideo = { screen = Screen.EditorPendingVideo },
+                        onCamera = { screen = Screen.Camera },
                         onAbout = { screen = Screen.About },
                         onSettings = { screen = Screen.Settings }
                     )
@@ -80,6 +82,7 @@ class MainActivity : ComponentActivity() {
                         onDone = { screen = Screen.Editor },
                         onCancel = { screen = Screen.Home }
                     )
+                    Screen.Camera -> CameraScreen(vm = vm, engine = app.engine, onBack = { screen = Screen.Home })
                     Screen.Editor -> EditorScreen(vm = vm, onBack = {
                         // Stop preview playback AND its audio when leaving.
                         vm.pausePlayback(reload = false)
@@ -128,6 +131,7 @@ sealed interface Screen {
     data object EditorPendingImage : Screen
     data object EditorPendingVideo : Screen
     data object Editor : Screen
+    data object Camera : Screen
     data object About : Screen
     data object Settings : Screen
 }
@@ -137,6 +141,7 @@ sealed interface Screen {
 fun HomeScreen(
     onOpenImage: () -> Unit,
     onOpenVideo: () -> Unit,
+    onCamera: () -> Unit,
     onAbout: () -> Unit,
     onSettings: () -> Unit
 ) {
@@ -178,6 +183,11 @@ fun HomeScreen(
             Button(onClick = onOpenVideo, modifier = Modifier.fillMaxWidth()) {
                 Icon(Icons.Filled.Movie, contentDescription = null)
                 Text("  Open video")
+            }
+            Spacer(Modifier.height(12.dp))
+            Button(onClick = onCamera, modifier = Modifier.fillMaxWidth()) {
+                Icon(Icons.Filled.CameraAlt, contentDescription = null)
+                Text("  Live camera")
             }
             Spacer(Modifier.height(12.dp))
             OutlinedButton(onClick = onAbout, modifier = Modifier.fillMaxWidth()) {
