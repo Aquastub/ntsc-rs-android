@@ -530,6 +530,11 @@ class EditorViewModel : ViewModel() {
         saveRenderPrefs()
     }
     fun setExportScale(v: Float) { _exportScale.value = v; saveRenderPrefs() }
+    /** Toggle effect in the live camera without starting the still/video preview renderer. */
+    fun setEffectEnabledForCamera(v: Boolean) {
+        _effectEnabled.value = v
+    }
+
     fun setEffectEnabled(v: Boolean) {
         _effectEnabled.value = v
         // Immediate: toggles must flip the preview at once (also reload the
