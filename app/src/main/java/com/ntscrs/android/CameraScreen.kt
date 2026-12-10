@@ -177,7 +177,7 @@ fun CameraScreen(
         ) {
             OutlinedButton(onClick = onBack) { Text("Back") }
             Button(onClick = { showSettings = true }) { Text("Effect settings") }
-            OutlinedButton(onClick = { vm.setEffectEnabled(!vm.effectEnabled.value) }) {
+            OutlinedButton(onClick = { vm.setEffectEnabledForCamera(!vm.effectEnabled.value) }) {
                 Text(if (vm.effectEnabled.value) "Effect: On" else "Effect: Off")
             }
         }
