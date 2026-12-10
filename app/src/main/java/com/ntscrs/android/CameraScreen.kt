@@ -215,7 +215,7 @@ private fun imageProxyToRgba(image: ImageProxy): Triple<Int, Int, ByteArray>? {
     if (width <= 0 || height <= 0 || pixelStride < 4) return null
     val out = ByteArray(width * height * 4)
     for (y in 0 until height) {
-        val rowStart = (crop.top + y) * rowStride + crop.left * pixelStride
+        val rowStart = baseOffset + (crop.top + y) * rowStride + crop.left * pixelStride
         for (x in 0 until width) {
             val src = rowStart + x * pixelStride
             if (src + 3 >= buffer.limit()) return null
