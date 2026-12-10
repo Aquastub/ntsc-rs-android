@@ -107,12 +107,13 @@ fun CameraScreen(
                                 val now = android.os.SystemClock.elapsedRealtime()
                                 if (now - lastFrameAt.get() < 65L) return@setAnalyzer
                                 lastFrameAt.set(now)
-                                val rgba = imageProxyToRgba(image) ?: return@setAnalyzer
+                                val frame = imageProxyToRgba(image) ?: return@setAnalyzer
+                                val (frameWidth, frameHeight, rgba) = frame
                                 val settings = vm.settingsJson.value
                                 if (settings.isEmpty()) return@setAnalyzer
                                 if (vm.effectEnabled.value) {
                                     val code = engine.processRgba(
-                                        image.width, image.height, (now / 65L).toInt(),
+                                        frameWidth, frameHeight, (now / 65L).toInt(),
                                         1f, 1f, settings, vm.easy.value, rgba
                                     )
                                     if (code != NtscBridge.OK) {
@@ -120,7 +121,7 @@ fun CameraScreen(
                                         return@setAnalyzer
                                     }
                                 }
-                                val bitmap = rgbaToBitmap(image.width, image.height, rgba)
+                                val bitmap = rgbaToBitmap(frameWidth, frameHeight, rgba)
                                 val rotation = image.imageInfo.rotationDegrees
                                 val display = if (rotation == 0) bitmap else {
                                     val matrix = Matrix().apply { postRotate(rotation.toFloat()) }
@@ -200,7 +201,7 @@ fun CameraScreen(
 }
 
 
-private fun imageProxyToRgba(image: ImageProxy): ByteArray? {
+private fun imageProxyToRgba(image: ImageProxy): Triple<Int, Int, ByteArray>? {
     val plane = image.planes.firstOrNull() ?: return null
     val buffer = plane.buffer.duplicate()
     val rowStride = plane.rowStride
@@ -216,11 +217,13 @@ private fun imageProxyToRgba(image: ImageProxy): ByteArray? {
             val src = rowStart + x * pixelStride
             if (src + 3 >= buffer.limit()) return null
             val dst = (y * width + x) * 4
-            out[dst] = buffer.get(src)
-            out[dst + 1] = buffer.get(src + 1)
-            out[dst + 2] = buffer.get(src + 2)
-            out[dst + 3] = buffer.get(src + 3)
+            // CameraX RGBA_8888 plane is byte-ordered A, R, G, B.
+            // The JNI bridge expects R, G, B, A.
+            out[dst] = buffer.get(src + 1)
+            out[dst + 1] = buffer.get(src + 2)
+            out[dst + 2] = buffer.get(src + 3)
+            out[dst + 3] = buffer.get(src)
         }
     }
-    return out
+    return Triple(width, height, out)
 }
