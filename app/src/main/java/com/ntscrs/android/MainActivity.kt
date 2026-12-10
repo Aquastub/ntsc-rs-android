@@ -157,42 +157,47 @@ fun HomeScreen(
             )
         }
     ) { pad ->
-        Column(
+        Row(
             modifier = Modifier.fillMaxSize().padding(pad).padding(24.dp),
-            verticalArrangement = Arrangement.Center,
-            horizontalAlignment = Alignment.CenterHorizontally
+            horizontalArrangement = Arrangement.spacedBy(28.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(
-                "NTSC / VHS video artifacts, on Android",
-                style = MaterialTheme.typography.titleMedium
-            )
-            Spacer(Modifier.height(8.dp))
-            Text(
-                "Same engine as desktop ntsc-rs. " +
-                    "Engine v${NtscBridge.nativeVersion()}",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            Spacer(Modifier.height(32.dp))
-            Button(onClick = onOpenImage, modifier = Modifier.fillMaxWidth()) {
-                Icon(Icons.Filled.Image, contentDescription = null)
-                Spacer(Modifier.height(0.dp))
-                Text("  Open image")
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.Center
+            ) {
+                Text(
+                    "NTSC / VHS video artifacts, on Android",
+                    style = MaterialTheme.typography.titleLarge
+                )
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    "Same engine as desktop ntsc-rs. " +
+                        "Engine v${NtscBridge.nativeVersion()}",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
-            Spacer(Modifier.height(12.dp))
-            Button(onClick = onOpenVideo, modifier = Modifier.fillMaxWidth()) {
-                Icon(Icons.Filled.Movie, contentDescription = null)
-                Text("  Open video")
-            }
-            Spacer(Modifier.height(12.dp))
-            Button(onClick = onCamera, modifier = Modifier.fillMaxWidth()) {
-                Icon(Icons.Filled.CameraAlt, contentDescription = null)
-                Text("  Live camera")
-            }
-            Spacer(Modifier.height(12.dp))
-            OutlinedButton(onClick = onAbout, modifier = Modifier.fillMaxWidth()) {
-                Icon(Icons.Filled.Info, contentDescription = null)
-                Text("  About & licenses")
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Button(onClick = onOpenImage, modifier = Modifier.fillMaxWidth()) {
+                    Icon(Icons.Filled.Image, contentDescription = null)
+                    Text("  Open image")
+                }
+                Button(onClick = onOpenVideo, modifier = Modifier.fillMaxWidth()) {
+                    Icon(Icons.Filled.Movie, contentDescription = null)
+                    Text("  Open video")
+                }
+                Button(onClick = onCamera, modifier = Modifier.fillMaxWidth()) {
+                    Icon(Icons.Filled.CameraAlt, contentDescription = null)
+                    Text("  Live camera")
+                }
+                OutlinedButton(onClick = onAbout, modifier = Modifier.fillMaxWidth()) {
+                    Icon(Icons.Filled.Info, contentDescription = null)
+                    Text("  About & licenses")
+                }
             }
         }
     }
