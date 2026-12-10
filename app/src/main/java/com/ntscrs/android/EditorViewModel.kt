@@ -495,6 +495,12 @@ class EditorViewModel : ViewModel() {
         saveRenderPrefs()
     }
 
+    /** Update effect JSON for live camera frames without launching the still-image preview renderer. */
+    fun updateValueForCamera(name: String, value: Any) {
+        _settingsJson.value = updateSetting(_settingsJson.value, name, value)
+        saveRenderPrefs()
+    }
+
     fun importSettingsJson(json: String): Boolean {
         return try {
             // Validate through the engine default lists by parsing keys.
