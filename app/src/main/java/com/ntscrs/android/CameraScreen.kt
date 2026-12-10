@@ -190,7 +190,7 @@ fun CameraScreen(
             text = {
                 Column(Modifier.width(560.dp).fillMaxHeight(0.72f)) {
                     SettingsListUi(descriptors, settings) { name, value ->
-                        vm.updateValue(name, value)
+                        vm.updateValueForCamera(name, value)
                     }
                 }
             },
