@@ -295,11 +295,6 @@ class EditorViewModel : ViewModel() {
             val loopStartUs = 0L
             var startPts: Long? = null
             var startUptime = 0L
-            // Start audio together with the first frame batch.
-            try {
-                audioPlayer?.start()
-            } catch (_: Exception) {
-            }
             try {
                 while (gen == playGen) {
                     val raw = try {
@@ -327,24 +322,26 @@ class EditorViewModel : ViewModel() {
                         }
                         startPts = null
                         try {
+                            audioPlayer?.pause()
                             audioPlayer?.seekTo((loopStartUs / 1000).toInt())
-                            audioPlayer?.start()
                         } catch (_: Exception) {
                         }
                         continue
                     }
                     val fr = parsePlayFrame(raw) ?: break
                     gotFrame.set(true)
-                    // NOTE: never recycle() bitmaps published to Compose.
-                    _processed.value = rgbaToBitmap(fr.width, fr.height, fr.rgba)
-                    _original.value = null
-                    _videoPosUs.value = fr.ptsUs.coerceIn(0, meta.durationUs)
-                    // Pace by presentation timestamps (exact speed, VFR-safe),
-                    // anchored at the first shown frame (no drift).
-                    val now = android.os.SystemClock.uptimeMillis()
+                    // Start audio only after the first frame has been decoded and
+                    // processed. Starting it before nativePlayNext() lets expensive
+                    // NTSC processing put the picture seconds behind the sound.
+                    var now = android.os.SystemClock.uptimeMillis()
                     if (startPts == null) {
+                        try {
+                            audioPlayer?.start()
+                        } catch (_: Exception) {
+                        }
                         startPts = fr.ptsUs
-                        startUptime = now
+                        startUptime = android.os.SystemClock.uptimeMillis()
+                        now = startUptime
                     } else {
                         val target = startUptime + (fr.ptsUs - startPts!!) / 1000
                         if (now < target) {
@@ -353,8 +350,17 @@ class EditorViewModel : ViewModel() {
                             } catch (_: kotlinx.coroutines.CancellationException) {
                                 break
                             }
+                            now = android.os.SystemClock.uptimeMillis()
                         }
+                        // Do not display stale frames in a burst. If processing
+                        // falls more than 100ms behind the audio timeline, discard
+                        // this frame and let the next decoded frame catch up.
+                        if (now - target > 100L) continue
                     }
+                    // NOTE: never recycle() bitmaps published to Compose.
+                    _processed.value = rgbaToBitmap(fr.width, fr.height, fr.rgba)
+                    _original.value = null
+                    _videoPosUs.value = fr.ptsUs.coerceIn(0, meta.durationUs)
                 }
             } finally {
                 try {
